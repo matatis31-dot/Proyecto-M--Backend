@@ -15,15 +15,18 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private final String fromAddress;
     private final String frontendUrl;
     private final int recoveryMinutes;
 
     public EmailService(
             JavaMailSender mailSender,
+            @Value("${spring.mail.username:}") String fromAddress,
             @Value("${app.recovery.frontend-url:http://localhost:5173}") String frontendUrl,
             @Value("${app.recovery.expiration-minutes:15}") int recoveryMinutes) {
 
         this.mailSender = mailSender;
+        this.fromAddress = fromAddress.trim();
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
         this.recoveryMinutes = recoveryMinutes;
     }
@@ -43,6 +46,9 @@ public class EmailService {
         SimpleMailMessage mensaje =
             new SimpleMailMessage();
 
+        if (!fromAddress.isBlank()) {
+            mensaje.setFrom(fromAddress);
+        }
         mensaje.setTo(correo);
 
         mensaje.setSubject(
@@ -58,6 +64,6 @@ public class EmailService {
         );
 
         // Envía el mensaje mediante SMTP.
-        EmailSender.send(mensaje);
+        mailSender.send(mensaje);
     }
 }

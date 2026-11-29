@@ -67,6 +67,15 @@ public class AuthService {
      */
     public Map<String, Object> login(LoginRequest request) {
 
+        if (request == null
+                || request.getCorreo() == null
+                || request.getPassword() == null) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Credenciales incorrectas"
+            );
+        }
+
         // Busca el usuario por correo.
         Usuario usuario = usuarios
             .findByEmailIgnoreCase(request.getCorreo().trim())
@@ -80,6 +89,7 @@ public class AuthService {
         // Comprueba que la cuenta esté habilitada
         // y que la contraseña coincida con BCrypt.
         if (!Boolean.TRUE.equals(usuario.getIsActive())
+                || usuario.getPasswordHash() == null
                 || !encoder.matches(
                     request.getPassword(),
                     usuario.getPasswordHash()
@@ -205,9 +215,18 @@ public class AuthService {
     public void restablecerPassword(
             ResetPasswordRequest request) {
 
+        if (request == null
+                || request.token() == null
+                || request.nuevaPassword() == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Enlace inválido o vencido"
+            );
+        }
+
         // Busca el token mediante su hash.
         PasswordResetToken registro = resetTokens
-            .findByTokenHash(sha256(request.token()))
+            .findByTokenHash(sha256(request.token().trim()))
             .orElseThrow(() ->
                 new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
