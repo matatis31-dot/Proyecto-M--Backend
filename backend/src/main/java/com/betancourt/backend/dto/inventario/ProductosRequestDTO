@@ -1,0 +1,4 @@
+Package com.betancourt.backend.dto.inventario;
+
+public class ProductosRequestDTO {  
+}
