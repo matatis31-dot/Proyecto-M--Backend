@@ -11,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/productos")
+@CrossOrigin(origins = "*")
 public class ProductoController {
 
     private final ProductoRepository repositorio;
@@ -27,7 +28,7 @@ public class ProductoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Producto crear(@Valid @RequestBody Producto datos) {
-        datos.setId_Producto(null);
+        datos.setId_producto(null);
         return repositorio.save(datos);
     }
 

@@ -1,40 +1,40 @@
 package com.betancourt.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Productos")
-
+@Table(name = "productos")
 public class Producto {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id_Producto;
+    @Column(name = "id_producto")
+    @JsonProperty("id_producto")
+    private Integer id_producto;
 
     private String nombre;
     private Integer cantidad;
     private Double precio;
     private String estado;
 
-   // @OneToMany(mappedBy = "Productos")
-   // private List<Movimientos> Movimientos_Inventario = new ArrayList<>();
-
     public Producto() {
     }
 
-    public Producto(Integer id_Producto, String nombre, Integer cantidad, Double precio, String estado) {
-        this.id_Producto = id_Producto;
+    public Producto(Integer id_producto, String nombre, Integer cantidad, Double precio, String estado) {
+        this.id_producto = id_producto;
         this.nombre = nombre;
         this.cantidad = cantidad;
         this.precio = precio;
         this.estado = estado;
     }
 
-    public Integer getId_Producto() {
-        return id_Producto;
+    public Integer getId_producto() {
+        return id_producto;
     }
 
-    public void setId_Producto(Integer id_Producto) {
-        this.id_Producto = id_Producto;
+    public void setId_producto(Integer id_producto) {
+        this.id_producto = id_producto;
     }
 
     public String getNombre() {
@@ -68,15 +68,4 @@ public class Producto {
     public void setEstado(String estado) {
         this.estado = estado;
     }
-
-   // public List<Movimientos> getMovimientos_Inventario() {
-   //     return Movimientos_Inventario;
-   // }
-
-   // public void setMovimientos_Inventario(List<Movimientos> movimientos_Inventario) {
-   //     Movimientos_Inventario = movimientos_Inventario;
-    //}
-
-
-
 }
