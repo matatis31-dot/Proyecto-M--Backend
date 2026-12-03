@@ -3,8 +3,8 @@
 //LA DIFRENCIA DE TRADUCCION ENTRE ESTE ARCHICO Y ORM ES LA SIGUIENTE ORM(HIBERNATE)= hace el trabajo de traducir REPOSITORY(este) = es cmo el menu o las opciones que utilizamos en el codigo para poder usar el orm, osea que este archivo es el que nos permite usar el orm para hacer consultas a la bd, sin tener que escribir codigo sql, sino que podemos usar metodos de java para hacer consultas a la bd, y el orm se encarga de traducir esos metodos de java a consultas sql para que la bd pueda entenderlas y poder hacer las consultas a la bd
 package com.betancourt.backend.repository;
 
+import java.util.List;
 import java.util.Optional;
-
 
 import com.betancourt.backend.model.Usuario; //importacion de la clase usuario para poder usarla en este archivo // cada archivo en repository debe de importar la tabla a la que se vaya a referir
 import org.springframework.data.jpa.repository.JpaRepository; //importacion de la libreria jpa para poder usarla en este archivo // esta importacion es como una libreria que trae ya todos los comandos basicos de bases de datos por ejemplo SAVE para guardar FINDALL para buscar todos COUNT para contar DELETE para eliminar etc, osea es como unn CRUD 
@@ -19,4 +19,5 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Page<Usuario> findByRoleAndIsActive(UserRole role, Boolean isActive, Pageable pageable);
     Page<Usuario> findByRole(UserRole role, Pageable pageable);
     Page<Usuario> findByIsActive(Boolean isActive, Pageable pageable);
+    List<Usuario> findByRoleIn(List<UserRole> roles);
 }
