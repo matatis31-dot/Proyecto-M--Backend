@@ -33,39 +33,61 @@ public class ServicioController {
     public List<Servicio> listar(@RequestParam(required = false) String trabajador) {
         return (trabajador == null || trabajador.isBlank())
                 ? repositorio.findAll()
-                : repositorio.findByTrabajador(trabajador);
+            : buscarPorTrabajador(trabajador.trim());
     }
 
+    /** GET /api/servicios/mis-trabajos -> Devuelve solo los trabajos del trabajador autenticado */
+   
     /** GET /api/servicios/mis-trabajos -> Devuelve solo los trabajos del trabajador autenticado */
     @GetMapping("/mis-trabajos")
     @PreAuthorize("hasAnyRole('TRABAJADOR', 'MECANICO', 'SUPER_ADMIN')")
     public List<Servicio> listarMisTrabajos(Authentication authentication) {
         if (authentication == null) {
+            System.out.println("DEBUG mis-trabajos: authentication es NULL");
             return List.of();
         }
 
         String identificador = authentication.getName();
-        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(identificador)
-                .orElse(null);
+        System.out.println("DEBUG mis-trabajos -> authentication.getName(): " + identificador);
+
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(identificador).orElse(null);
+
+        // Si el JWT guarda el ID en vez del email:
+        if (usuario == null) {
+            try {
+                Long id = Long.parseLong(identificador);
+                usuario = usuarioRepository.findById(id).orElse(null);
+            } catch (NumberFormatException ignored) {}
+        }
 
         if (usuario == null) {
+            System.out.println("DEBUG mis-trabajos -> Usuario NO encontrado en BD para: " + identificador);
             return List.of();
         }
 
-        String nombreTrabajador = usuario.getNombre();
-        if (nombreTrabajador == null || nombreTrabajador.isBlank()) {
-            return List.of();
+        String nombreCompleto = ((usuario.getFirstName() != null ? usuario.getFirstName() : "") + " " +
+                (usuario.getLastName() != null ? usuario.getLastName() : "")).trim();
+
+        System.out.println("DEBUG mis-trabajos -> Buscando en tabla servicios por: '" + nombreCompleto + "'");
+
+        List<Servicio> encontrados = repositorio.findByTrabajadorIgnoreCase(nombreCompleto);
+
+        if (encontrados.isEmpty() && usuario.getFirstName() != null) {
+            encontrados = repositorio.findByTrabajadorIgnoreCase(usuario.getFirstName().trim());
+        }
+        if (encontrados.isEmpty()) {
+            encontrados = repositorio.findByTrabajadorIgnoreCase(usuario.getEmail().trim());
         }
 
-        return repositorio.findByTrabajador(nombreTrabajador);
+        System.out.println("DEBUG mis-trabajos -> Total encontrados: " + encontrados.size());
+        return encontrados;
     }
 
-    /** GET /api/servicios/trabajadores -> Lista los usuarios con rol TRABAJADOR o MECANICO */
-@GetMapping("/trabajadores")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    /** GET /api/servicios/trabajadores -> Lista únicamente los usuarios con rol TRABAJADOR */
+    @GetMapping("/trabajadores")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MECANICO')")
     public List<Map<String, Object>> listarTrabajadores() {
-        return usuarioRepository.findAll().stream()
-                .filter(u -> u.getRole() != UserRole.CLIENTE)
+        return usuarioRepository.findByRoleIn(List.of(UserRole.TRABAJADOR)).stream()
                 .map(u -> {
                     String nombreCompleto = ((u.getFirstName() != null ? u.getFirstName() : "") + " " +
                             (u.getLastName() != null ? u.getLastName() : "")).trim();
@@ -97,5 +119,12 @@ public class ServicioController {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         servicio.setEstado(cuerpo.estado());
         return repositorio.save(servicio);
+    }
+
+    private List<Servicio> buscarPorTrabajador(String trabajador) {
+        return repositorio.findAll().stream()
+                .filter(servicio -> servicio.getTrabajador() != null
+                        && servicio.getTrabajador().equalsIgnoreCase(trabajador))
+                .toList();
     }
 }
