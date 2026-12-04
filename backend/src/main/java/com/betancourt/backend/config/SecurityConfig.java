@@ -80,6 +80,16 @@ public class SecurityConfig {
                 .requestMatchers("/api/productos", "/api/productos/**")
                     .hasAnyRole("SUPER_ADMIN", "ADMIN")
 
+                // Trabajos asignados
+                .requestMatchers(HttpMethod.GET, "/api/servicios/mis-trabajos")
+                    .hasAnyRole("SUPER_ADMIN", "MECANICO", "TRABAJADOR")
+                .requestMatchers(HttpMethod.GET, "/api/servicios/trabajadores", "/api/servicios")
+                    .hasAnyRole("SUPER_ADMIN", "MECANICO")
+                .requestMatchers(HttpMethod.POST, "/api/servicios")
+                    .hasAnyRole("SUPER_ADMIN", "MECANICO")
+                .requestMatchers(HttpMethod.PATCH, "/api/servicios/**")
+                    .hasAnyRole("SUPER_ADMIN", "MECANICO", "TRABAJADOR")
+
                 // Inventario
                 .requestMatchers("/api/v1/inventario/**")
                     .hasAnyRole("SUPER_ADMIN", "ADMIN", "ADMINISTRATIVO")

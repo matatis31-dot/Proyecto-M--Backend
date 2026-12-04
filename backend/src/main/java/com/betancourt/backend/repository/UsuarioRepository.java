@@ -4,6 +4,7 @@
 package com.betancourt.backend.repository;
 
 import java.util.Optional;
+import java.util.List;
 
 
 import com.betancourt.backend.model.Usuario; //importacion de la clase usuario para poder usarla en este archivo // cada archivo en repository debe de importar la tabla a la que se vaya a referir
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByEmail(String email);
     boolean existsByEmail(String email);
+    List<Usuario> findAllByRoleInAndIsActiveTrue(List<UserRole> roles);
     Page<Usuario> findByRoleAndIsActive(UserRole role, Boolean isActive, Pageable pageable);
     Page<Usuario> findByRole(UserRole role, Pageable pageable);
     Page<Usuario> findByIsActive(Boolean isActive, Pageable pageable);
