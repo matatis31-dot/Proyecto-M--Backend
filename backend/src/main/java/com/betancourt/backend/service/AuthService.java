@@ -23,13 +23,13 @@ import java.util.Base64;
 import java.util.Map;
 
 /**
- * Servicio encargado de:
+- Servicio encargado de:
  *
- * 1. Validar las credenciales.
- * 2. Generar el JWT.
- * 3. Consultar el perfil del usuario.
- * 4. Solicitar recuperación de contraseña.
- * 5. Restablecer la contraseña.
+- 1. Validar las credenciales.
+- 2. Generar el JWT.
+- 3. Consultar el perfil del usuario.
+- 4. Solicitar recuperación de contraseña.
+- 5. Restablecer la contraseña.
  */
 @Service
 public class AuthService {
@@ -62,8 +62,8 @@ public class AuthService {
     }
 
     /**
-     * Inicia sesión verificando el correo,
-     * la contraseña y el estado de la cuenta.
+- Inicia sesión verificando el correo,
+- la contraseña y el estado de la cuenta.
      */
     public Map<String, Object> login(LoginRequest request) {
 
@@ -115,7 +115,7 @@ public class AuthService {
     }
 
     /**
-     * Consulta la información del usuario autenticado.
+- Consulta la información del usuario autenticado.
      */
     public Map<String, Object> perfil(String correo) {
 
@@ -140,7 +140,7 @@ public class AuthService {
     }
 
     /**
-     * Solicita la recuperación de contraseña.
+- Solicita la recuperación de contraseña.
      */
     @Transactional
     public void solicitarRecuperacion(
@@ -189,7 +189,7 @@ public class AuthService {
 
         resetTokens.save(entity);
 
-        // Envía el enlace al correo del usuario.
+        // Envía el enlace al correo del usuario (o lo imprime en consola si no hay SMTP).
         try {
 
             emailService.enviarRecuperacion(
@@ -199,17 +199,17 @@ public class AuthService {
 
         } catch (MailException ex) {
 
-            // Si el correo falla, informa el problema
-            // sin exponer el token de recuperación.
-            throw new ResponseStatusException(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                "No fue posible enviar el correo. Verifica SMTP."
-            );
+            System.out.println("====================================================");
+            System.out.println("TOKEN DE RECUPERACIÓN PARA " + usuario.getEmail() + ":");
+            System.out.println(rawToken);
+            System.out.println("ENLACE DIRECTO:");
+            System.out.println("http://localhost:5173/recuperar-password?token=" + rawToken);
+            System.out.println("====================================================");
         }
     }
 
     /**
-     * Cambia la contraseña utilizando un token válido.
+- Cambia la contraseña utilizando un token válido.
      */
     @Transactional
     public void restablecerPassword(
@@ -268,7 +268,7 @@ public class AuthService {
     }
 
     /**
-     * Convierte el token original en un hash SHA-256.
+- Convierte el token original en un hash SHA-256.
      */
     private String sha256(String value) {
 
