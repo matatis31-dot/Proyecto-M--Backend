@@ -6,10 +6,6 @@ import jakarta.persistence.*;
 @Table(name = "proveedores")
 public class Proveedor {
 
-    public static final String ESTADO_ACTIVO = "Activo";
-    public static final String ESTADO_PENDIENTE = "Pendiente";
-    public static final String ESTADO_INACTIVO = "Inactivo";
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,17 +25,8 @@ public class Proveedor {
     @Column(length = 200)
     private String direccion;
 
-    // Columna nueva (nullable para que ddl-auto=update pueda agregarla sin tocar los datos existentes)
-    @Column(length = 100)
-    private String ciudad;
-
-    // Columna original (boolean). Se mantiene sincronizada con estadoProveedor: true = "Activo".
     @Column(nullable = false)
     private Boolean estado = true;
-
-    // Columna nueva: Activo / Pendiente / Inactivo (el formulario de React maneja los tres estados)
-    @Column(name = "estado_proveedor", length = 20)
-    private String estadoProveedor = ESTADO_ACTIVO;
 
     public Proveedor() {}
 
@@ -51,10 +38,8 @@ public class Proveedor {
         this.correo = correo;
         this.direccion = direccion;
         this.estado = estado;
-        this.estadoProveedor = Boolean.TRUE.equals(estado) ? ESTADO_ACTIVO : ESTADO_INACTIVO;
     }
 
-    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -73,21 +58,6 @@ public class Proveedor {
     public String getDireccion() { return direccion; }
     public void setDireccion(String direccion) { this.direccion = direccion; }
 
-    public String getCiudad() { return ciudad; }
-    public void setCiudad(String ciudad) { this.ciudad = ciudad; }
-
     public Boolean getEstado() { return estado; }
     public void setEstado(Boolean estado) { this.estado = estado; }
-
-    /** Si la fila es antigua (estado_proveedor null) se deduce del boolean original. */
-    public String getEstadoProveedor() {
-        if (estadoProveedor != null) return estadoProveedor;
-        return Boolean.TRUE.equals(estado) ? ESTADO_ACTIVO : ESTADO_INACTIVO;
-    }
-
-    /** Cambia el estado y mantiene sincronizado el boolean original (solo "Activo" cuenta como true). */
-    public void setEstadoProveedor(String estadoProveedor) {
-        this.estadoProveedor = estadoProveedor;
-        this.estado = ESTADO_ACTIVO.equals(estadoProveedor);
-    }
 }

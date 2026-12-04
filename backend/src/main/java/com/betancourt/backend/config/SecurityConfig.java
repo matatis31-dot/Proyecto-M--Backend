@@ -63,8 +63,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/users/**", "/api/v1/workers/**")
                     .hasRole("SUPER_ADMIN")
 
-                // Proveedores y pedidos
-                .requestMatchers("/api/v1/proveedores/**", "/api/pedidos/**")
+                // Proveedores, pedidos, facturas y calificaciones
+                .requestMatchers(
+                    "/api/v1/proveedores/**",
+                    "/api/pedidos/**",
+                    "/api/facturas/**",
+                    "/api/calificaciones/**"
+                )
                     .hasAnyRole("SUPER_ADMIN", "ADMIN")
 
                 // Clientes y vehículos

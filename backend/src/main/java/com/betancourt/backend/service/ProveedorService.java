@@ -34,14 +34,9 @@ public class ProveedorService {
     }
 
     public ProveedorResponseDTO crear(ProveedorRequestDTO dto) {
-        String nit = dto.nit().trim();
-
-        // Antes se comparaba el NIT contra el NOMBRE de la empresa y el NIT nunca se guardaba (columna obligatoria)
-        if (proveedorRepository.existsByNit(nit)) {
-            throw new BusinessRuleException("Ya existe un proveedor con el NIT " + nit + ".");
-        }
-
         Proveedor proveedor = new Proveedor();
+        validarNombreUnico(dto.nombreEmpresa().trim(), null);
+        validarNitUnico(normalizarNit(dto.nit()), null);
         aplicarDatos(proveedor, dto);
         return toResponse(proveedorRepository.save(proveedor));
     }
@@ -49,12 +44,8 @@ public class ProveedorService {
     public ProveedorResponseDTO actualizar(Long id, ProveedorRequestDTO dto) {
         Proveedor proveedor = proveedorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Proveedor no encontrado: " + id));
-
-        String nit = dto.nit().trim();
-        if (!nit.equals(proveedor.getNit()) && proveedorRepository.existsByNit(nit)) {
-            throw new BusinessRuleException("Ya existe otro proveedor con el NIT " + nit + ".");
-        }
-
+        validarNombreUnico(dto.nombreEmpresa().trim(), id);
+        validarNitUnico(normalizarNit(dto.nit()), id);
         aplicarDatos(proveedor, dto);
         return toResponse(proveedorRepository.save(proveedor));
     }
@@ -67,25 +58,54 @@ public class ProveedorService {
     }
 
     private void aplicarDatos(Proveedor proveedor, ProveedorRequestDTO dto) {
-        proveedor.setNit(dto.nit().trim());
-        proveedor.setNombre(dto.nombre().trim());
-        proveedor.setTelefono(dto.telefono());
-        proveedor.setCorreo(dto.correo());
-        proveedor.setCiudad(dto.ciudad());
-        proveedor.setEstadoProveedor(dto.estado() == null || dto.estado().isBlank()
-                ? Proveedor.ESTADO_ACTIVO
-                : dto.estado());
+        proveedor.setNit(normalizarNit(dto.nit()));
+        proveedor.setNombre(dto.nombreEmpresa().trim());
+        proveedor.setTelefono(dto.telefonoContacto());
+        proveedor.setCorreo(dto.correoContacto());
+        proveedor.setDireccion(dto.direccion());
+        if (dto.estado() != null) {
+            proveedor.setEstado(dto.estado());
+        }
+    }
+
+    private void validarNombreUnico(String nombre, Long idProveedor) {
+        boolean existe = idProveedor == null
+                ? proveedorRepository.existsByNombreIgnoreCase(nombre)
+                : proveedorRepository.existsByNombreIgnoreCaseAndIdNot(nombre, idProveedor);
+        if (existe) {
+            throw new BusinessRuleException("Ya existe un proveedor con ese nombre");
+        }
+    }
+
+    private void validarNitUnico(String nit, Long idProveedor) {
+        if (nit == null) {
+            return;
+        }
+        proveedorRepository.findByNit(nit)
+                .filter(proveedor -> !proveedor.getId().equals(idProveedor))
+                .ifPresent(proveedor -> {
+                    throw new BusinessRuleException("Ya existe un proveedor con ese NIT");
+                });
+    }
+
+    private String normalizarNit(String nit) {
+        if (nit == null || nit.isBlank()) {
+            throw new BusinessRuleException("El NIT es obligatorio");
+        }
+        return nit.trim();
     }
 
     private ProveedorResponseDTO toResponse(Proveedor proveedor) {
+        Integer idProveedor = proveedor.getId() == null ? null : Math.toIntExact(proveedor.getId());
         return new ProveedorResponseDTO(
-                proveedor.getId(),
+                idProveedor,
                 proveedor.getNit(),
                 proveedor.getNombre(),
                 proveedor.getTelefono(),
                 proveedor.getCorreo(),
-                proveedor.getCiudad(),
-                proveedor.getEstadoProveedor()
+                null,
+                proveedor.getDireccion(),
+                proveedor.getEstado()
         );
     }
 }
