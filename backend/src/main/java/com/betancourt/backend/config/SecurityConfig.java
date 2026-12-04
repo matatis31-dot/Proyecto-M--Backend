@@ -52,6 +52,8 @@ public class SecurityConfig {
                 // Login y documentación (Swagger)
                 .requestMatchers(
                     "/api/auth/login",
+                    "/api/auth/forgot-password",
+                    "/api/auth/reset-password",
                     "/swagger-ui.html",
                     "/swagger-ui/**",
                     "/v3/api-docs/**",

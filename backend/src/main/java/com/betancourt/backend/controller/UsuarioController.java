@@ -28,7 +28,7 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    @Operation(summary = "Crear usuario", description = "Solo correos del dominio del taller. La contraseña se guarda cifrada con BCrypt.")
+    @Operation(summary = "Crear usuario", description = "Acepta cualquier correo válido. La contraseña se guarda cifrada con BCrypt.")
     @PostMapping
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserCreateDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.createUser(dto));

@@ -47,7 +47,7 @@ public class TrabajoAsignadoService {
 
     @Transactional(readOnly = true)
     public List<TrabajadorServicioDTO> listarTrabajadores() {
-        return usuarioRepository.findAllByRoleInAndIsActiveTrue(List.of(UserRole.TRABAJADOR, UserRole.MECANICO))
+        return usuarioRepository.findAllByRoleInAndIsActiveTrue(List.of(UserRole.TRABAJADOR))
                 .stream()
                 .map(usuario -> new TrabajadorServicioDTO(
                         usuario.getId(),
@@ -93,7 +93,7 @@ public class TrabajoAsignadoService {
 
     private boolean esTrabajadorActivo(Usuario usuario) {
         return Boolean.TRUE.equals(usuario.getIsActive())
-                && (usuario.getRole() == UserRole.TRABAJADOR || usuario.getRole() == UserRole.MECANICO);
+                && usuario.getRole() == UserRole.TRABAJADOR;
     }
 
     private String nombreCompleto(Usuario usuario) {

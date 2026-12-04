@@ -7,7 +7,6 @@ import com.betancourt.backend.exception.ResourceNotFoundException;
 import com.betancourt.backend.model.*;
 import com.betancourt.backend.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,10 +19,6 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-
-    // Dominio de correo permitido para los colaboradores (application.properties -> app.dominio-correo)
-    @Value("${app.dominio-correo:betancourt.com}")
-    private String dominioCorreo;
 
     // ------------------------------------------------------------------ CREAR
     @Transactional
@@ -38,7 +33,6 @@ public class UsuarioService {
                     "Los clientes del taller se gestionan en el módulo de Clientes. Aquí solo se crean usuarios del personal.");
         }
 
-        // Solo correos del dominio del taller (ej. @betancourt.com)
         String correo = normalizarCorreo(dto.getEmail());
         if (usuarioRepository.existsByEmail(correo)) {
             throw new BusinessRuleException("Ya existe un usuario registrado con ese correo.");
@@ -176,14 +170,9 @@ public class UsuarioService {
     }
 
     // ------------------------------------------------------------------ AUXILIARES
-    /** Pasa el correo a minúscula, sin espacios, y exige que sea del dominio del taller. */
+    /** Pasa el correo a minúscula y elimina espacios en los extremos. */
     private String normalizarCorreo(String correo) {
-        String limpio = correo.trim().toLowerCase();
-        String sufijo = "@" + dominioCorreo.trim().toLowerCase();
-        if (!limpio.endsWith(sufijo)) {
-            throw new BusinessRuleException("El correo debe pertenecer al dominio " + sufijo + " del taller.");
-        }
-        return limpio;
+        return correo.trim().toLowerCase();
     }
 
     private String cargoPorDefecto(UserRole rol) {

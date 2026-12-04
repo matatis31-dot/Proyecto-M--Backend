@@ -15,7 +15,6 @@ public class UserCreateDTO {
     @Size(min = 2, max = 100, message = "El apellido debe tener entre 2 y 100 caracteres")
     private String lastName;
 
-    // El dominio @betancourt.com se valida en UsuarioService (el dominio es configurable en application.properties)
     @NotBlank(message = "El correo es obligatorio")
     @Email(message = "El correo no tiene un formato válido")
     private String email;
