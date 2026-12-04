@@ -13,12 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.betancourt.backend.dto.calificaciones.CalificacionRequestDTO;
 import com.betancourt.backend.dto.facturas.FacturaRequestDTO;
+import com.betancourt.backend.dto.inventario.ProductosRequestDTO;
 import com.betancourt.backend.dto.proveedor.ProveedorRequestDTO;
 import com.betancourt.backend.repository.CalificacionProveedorRepository;
 import com.betancourt.backend.repository.FacturaRepository;
+import com.betancourt.backend.repository.ProductosRepository;
 import com.betancourt.backend.repository.ProveedorRepository;
 import com.betancourt.backend.service.CalificacionProveedorService;
 import com.betancourt.backend.service.FacturaService;
+import com.betancourt.backend.service.ProductosService;
 import com.betancourt.backend.service.ProveedorService;
 
 @SpringBootTest
@@ -41,6 +44,12 @@ class BackendApplicationTests {
 
     @Autowired
     private CalificacionProveedorRepository calificacionRepository;
+
+    @Autowired
+    private ProductosService productosService;
+
+    @Autowired
+    private ProductosRepository productosRepository;
 
     @Test
     void contextLoads() {
@@ -104,5 +113,26 @@ class BackendApplicationTests {
         assertNotNull(response.id());
         assertEquals(new BigDecimal("3.50"), response.promedio());
         assertEquals(1, calificacionRepository.findAll().size());
+    }
+
+    @Test
+    @Transactional
+    void crearProductoLoListaYActualizaSuEstadoSegunElStock() {
+        var creado = productosService.crear(new ProductosRequestDTO("Filtro de Aceite", 4, 29.99));
+
+        assertNotNull(creado.idProducto());
+        assertEquals("Bajo Stock", creado.estado());
+        assertEquals("Filtro de Aceite", productosRepository.findById(creado.idProducto())
+                .orElseThrow().getNombre());
+
+        var actualizado = productosService.actualizar(
+                creado.idProducto(),
+                new ProductosRequestDTO("Filtro de Aceite", 0, 29.99));
+
+        assertEquals("Sin Stock", actualizado.estado());
+        assertEquals(1, productosService.listar().size());
+
+        productosService.eliminar(creado.idProducto());
+        assertEquals(0, productosRepository.count());
     }
 }

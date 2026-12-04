@@ -77,6 +77,10 @@ public class SecurityConfig {
                     .hasAnyRole("SUPER_ADMIN", "ADMIN", "AUXILIAR")
 
                 // Inventario
+                .requestMatchers("/api/productos", "/api/productos/**")
+                    .hasAnyRole("SUPER_ADMIN", "ADMIN")
+
+                // Inventario
                 .requestMatchers("/api/v1/inventario/**")
                     .hasAnyRole("SUPER_ADMIN", "ADMIN", "ADMINISTRATIVO")
 

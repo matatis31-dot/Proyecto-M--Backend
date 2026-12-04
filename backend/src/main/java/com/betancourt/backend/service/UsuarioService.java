@@ -189,8 +189,6 @@ public class UsuarioService {
     private String cargoPorDefecto(UserRole rol) {
         return switch (rol) {
             case ADMIN -> "Administrador";
-            case ADMINISTRATIVO -> "Administrativo";
-            case AUXILIAR -> "Auxiliar";
             case MECANICO -> "Mecánico";
             default -> "Colaborador";
         };
