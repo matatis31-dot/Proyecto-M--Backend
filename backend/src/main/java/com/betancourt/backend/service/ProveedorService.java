@@ -56,7 +56,13 @@ public class ProveedorService {
         }
         proveedorRepository.deleteById(id);
     }
-private void aplicarDatos(Proveedor proveedor, ProveedorRequestDTO dto) {
+
+    private void aplicarDatos(Proveedor proveedor, ProveedorRequestDTO dto) {
+        if (dto.nit() != null && !dto.nit().isBlank()) {
+            proveedor.setNit(dto.nit().trim());
+        } else if (proveedor.getNit() == null || proveedor.getNit().isBlank()) {
+            proveedor.setNit("N/A-" + System.currentTimeMillis());
+        }
         proveedor.setNombre(dto.nombreEmpresa().trim());
         proveedor.setTelefono(dto.telefonoContacto());
         proveedor.setCorreo(dto.correoContacto());
